@@ -2,6 +2,8 @@
 
 A DNS zone hosted on the panel nameservers.
 
+Only panel admins can create zones. A domain registered through the panel gets its zone by itself; look it up with the [`headpat_dns_zones`](../data-sources/dns_zones.md) data source instead of this resource.
+
 ```hcl
 resource "headpat_dns_zone" "example" {
   zone_name = "example.com"

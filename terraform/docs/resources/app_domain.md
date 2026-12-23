@@ -1,6 +1,6 @@
 # headpat_app_domain
 
-A custom hostname attached to an app. Publish the DNS values the resource exposes; the panel validates ownership and issues the certificate.
+A custom hostname attached to an app. Publish the DNS values the resource exposes; the panel validates ownership and issues the certificate. `local.example_zone_id` comes from the [`headpat_dns_zones`](../data-sources/dns_zones.md) data source.
 
 ```hcl
 resource "headpat_app_domain" "api" {
@@ -9,7 +9,7 @@ resource "headpat_app_domain" "api" {
 }
 
 resource "headpat_dns_record" "api" {
-  zone_id = headpat_dns_zone.example.id
+  zone_id = local.example_zone_id
   name    = "api.example.com"
   type    = "CNAME"
   values  = [headpat_app_domain.api.dns_target]
