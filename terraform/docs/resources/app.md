@@ -21,17 +21,35 @@ resource "headpat_app" "api" {
 ## Argument reference
 
 - `template` (String, Required, forces replacement) Catalog template slug.
-- `tier` (String, Required, forces replacement) Tier slug of that template.
-- `name` (String, Required, forces replacement) Display name.
+- `tier` (String, Required) Tier slug of that template. Changed in place, see below.
+- `name` (String, Required) Display name. Changed in place.
 - `slug` (String, Optional, forces replacement) Hostname slug; generated when omitted.
-- `version_image` (String, Optional, forces replacement) Pin a catalog version image at creation.
+- `version_image` (String, Optional) Pin a catalog version image at creation. It only applies then: changing it later shows a warning and leaves the app as it is. To switch the version of an existing app, use its page in the panel or `headpat apps set-version`.
 - `image` (String, Optional) Container App: image reference. Changing it redeploys the app and needs the `apps:exec` scope.
 - `port` (Number, Optional) Container App: port the image listens on. Required with `image`.
 - `env` (Map of String, Optional, Sensitive) Container App: environment variables. The whole set is replaced on change. Values are write-only: the API returns names only, so drift is detected for added or removed names but not for changed values, and an imported app's first apply resends every value. Needs a provider release from after the API stopped returning values; older releases see every value as changed.
 - `volume_path` (String, Optional) Container App: mount path of a persistent volume.
 - `accept_immediate_start` (Boolean, Optional) Asks for the service to start immediately. You lose your right of withdrawal once it is fully performed, and owe payment for what you used if you withdraw before. Required on create unless the account's billing profile is a business.
 - `delete_immediately` (Boolean, Optional, default `false`) Destroy deletes the app right away instead of cancelling at the end of the billing period. Only panel admins may do that; for everyone else the destroy fails.
-- `create_timeout_minutes` (Number, Optional, default `10`) How long creation waits for `running` when no payment step is needed.
+- `create_timeout_minutes` (Number, Optional, default `10`) How long creation waits for `running` when no payment step is needed. After that the create still succeeds, with a warning.
+
+## Creating
+
+Once the app is ordered it stays in the state, whatever happens afterwards. If it isn't running after `create_timeout_minutes`, or the status can't be read, `terraform apply` ends with a warning that names the last status. The panel goes on setting the app up, and the next plan shows the new status.
+
+If the order itself gets no clear answer (a dropped connection, a server error), the app may exist all the same. Look in the panel before you apply again, and import the app if it is there. Otherwise it is ordered and charged twice.
+
+Older provider releases reported an app that was slow to start as failed, and Terraform marked it as tainted. If a plan says `is tainted, so must be replaced` for an app you want to keep, run `terraform untaint headpat_app.api` before you apply.
+
+## Changing the tier
+
+The app keeps its data and its address. A tier with a higher price is charged to the saved payment method right away, for the rest of the billing period. A lower price applies from the next period. If the payment needs your confirmation or a bank debit is still on its way, the apply fails and says so, and the app moves to the new tier by itself once the payment has arrived.
+
+The name and the tier can also be changed in the panel. The next plan then shows the difference and would set them back, so change them in the configuration too.
+
+## Replacing
+
+Another `template` or `slug` replaces the app: a new, empty one is ordered and charged, and the old one is cancelled at the end of its billing period. The old app keeps its slug until then. A plan with another `template` and the same `slug` is therefore refused. With `-replace`, change or leave out `slug` yourself, or the old app is cancelled and the new order fails.
 
 ## Attribute reference
 

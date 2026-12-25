@@ -13,7 +13,7 @@ resource "headpat_dns_zone" "example" {
 ## Argument reference
 
 - `zone_name` (String, Required, forces replacement) Zone apex. A trailing dot is accepted.
-- `domain_id` (String, Optional, forces replacement) Registrar domain to link, when the domain is registered through the panel.
+- `domain_id` (String, Optional, forces replacement) Registrar domain to link, when the domain is registered through the panel. Left out, an existing link stays as it is.
 
 ## Attribute reference
 

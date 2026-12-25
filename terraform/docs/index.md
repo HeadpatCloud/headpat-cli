@@ -15,10 +15,12 @@ provider "headpat" {
 ## Schema
 
 - `api_key` (String, Sensitive, Optional) Panel API key. Defaults to `HEADPAT_API_KEY`.
-- `url` (String, Optional) API origin. Defaults to `HEADPAT_API_URL`, then `https://api.headpat.space`.
+- `url` (String, Optional) API origin, with or without `/api/v1`. Defaults to `HEADPAT_API_URL`, then `https://api.headpat.space`.
 
 ## Payment
 
-Creating a `headpat_app` charges the saved payment method of the account at once, and the provider waits until the app is running. Without a saved payment method the create fails.
+Creating a `headpat_app` charges the saved payment method of the account at once, and the provider waits until the app is running. An app that isn't running in time stays in the state, with a warning. Without a saved payment method the create fails.
 
-Replacing an app counts as a new order: the new one is charged, and the old one is cancelled at the end of its billing period. Check `terraform plan` for `must be replaced` before you apply.
+A new `name` or `tier` changes the app in place. A tier with a higher price is charged right away for the rest of the billing period, a lower price applies from the next one.
+
+Replacing an app (another `template` or `slug`) counts as a new order: the new one is charged and starts empty, and the old one is cancelled at the end of its billing period. Check `terraform plan` for `must be replaced` before you apply.
