@@ -19,7 +19,7 @@ provider "headpat" {
 
 ## Payment
 
-Creating a `headpat_app` charges the saved payment method of the account at once, and the provider waits until the app is running. An app that isn't running in time stays in the state, with a warning. Without a saved payment method the create fails.
+Creating a `headpat_app` charges the saved payment method of the account at once, and the provider waits until the app is running. An app that isn't running in time stays in the state, with a warning. Without a saved payment method the create fails, and so does a bank debit as the default one, because it takes days.
 
 A new `name` or `tier` changes the app in place. A tier with a higher price is charged right away for the rest of the billing period, a lower price applies from the next one.
 

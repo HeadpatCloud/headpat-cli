@@ -37,7 +37,11 @@ resource "headpat_app" "api" {
 
 Once the app is ordered it stays in the state, whatever happens afterwards. If it isn't running after `create_timeout_minutes`, or the status can't be read, `terraform apply` ends with a warning that names the last status. The panel goes on setting the app up, and the next plan shows the new status.
 
-If the order itself gets no clear answer (a dropped connection, a server error), the app may exist all the same. Look in the panel before you apply again, and import the app if it is there. Otherwise it is ordered and charged twice.
+The app is charged to the default payment method of the account. That has to be a card or another method that pays at once: with a bank debit as the default, the create fails before anything is charged.
+
+Every order is sent with a key of its own. If it gets no clear answer (a dropped connection, a server error), the provider asks again with the same key for about two minutes, which never orders a second app. If that doesn't help, `terraform apply` ends with a warning, and the resource stays in the state without an `id`. Run `terraform apply` again a few minutes later: it finds the app if it was ordered, and orders it if it wasn't. Until the panel knows, plans stop with an error that says so. Don't remove the resource from the state before that, because the key is kept there.
+
+Provider releases before 0.5.3 sent no key. With those, look in the panel after a lost answer, or the app is ordered and charged twice.
 
 Older provider releases reported an app that was slow to start as failed, and Terraform marked it as tainted. If a plan says `is tainted, so must be replaced` for an app you want to keep, run `terraform untaint headpat_app.api` before you apply.
 
