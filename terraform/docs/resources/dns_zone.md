@@ -2,7 +2,9 @@
 
 A DNS zone hosted on the panel nameservers.
 
-Only panel admins can create zones. A domain registered through the panel gets its zone by itself; look it up with the [`headpat_dns_zones`](../data-sources/dns_zones.md) data source instead of this resource.
+Zones can't be created with an API key, so this resource only takes on a zone that you import. A domain registered through the panel gets its zone by itself. To use that zone in other resources, look it up with the [`headpat_dns_zones`](../data-sources/dns_zones.md) data source.
+
+Destroying it deletes the zone only with a reseller's key. With any other key Terraform forgets the zone and it stays in the panel.
 
 ```hcl
 resource "headpat_dns_zone" "example" {

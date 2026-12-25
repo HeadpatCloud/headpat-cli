@@ -23,4 +23,5 @@ output "site_hostname" {
 - `status` (String) Lifecycle status.
 - `template` (String) Template slug.
 - `tier` (String) Tier slug.
-- `hostname` (String) Default hostname.
+- `hostname` (String) Default hostname. Databases and caches are reached under it on `database_port`.
+- `database_port` (Number) Port of a database or cache on its hostname. Null for other apps.

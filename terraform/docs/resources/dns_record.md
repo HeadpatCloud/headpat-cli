@@ -22,10 +22,12 @@ resource "headpat_dns_record" "spf" {
 ## Argument reference
 
 - `zone_id` (String, Required, forces replacement) The zone.
-- `name` (String, Required, forces replacement) Fully qualified record name. A trailing dot is accepted.
+- `name` (String, Required, forces replacement) Record name, e.g. `www.example.com`. A name outside the zone is taken as relative to it: `www`, or `@` for the zone itself. A trailing dot is accepted.
 - `type` (String, Required, forces replacement) One of `A`, `AAAA`, `CAA`, `CNAME`, `MX`, `SRV`, `TLSA`, `TXT`.
-- `values` (List of String, Required) Record contents. TXT values must be quoted as they appear in a zone file.
+- `values` (List of String, Required) Record contents. TXT values must be quoted as they appear in a zone file. If the panel stores them in another order or with a dot behind a host name, no plan shows that as a change.
 - `ttl` (Number, Optional, default `3600`) Seconds, 60 to 86400.
+
+A zone with DNSSEC can't have a `CNAME` for the zone itself. If its target is an app in the panel, the panel stores an `A` record instead and the apply fails with that address: use it with `type = "A"`.
 
 ## Attribute reference
 
