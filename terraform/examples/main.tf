@@ -55,6 +55,18 @@ resource "headpat_dns_record" "api_ownership" {
   values  = ["\"${headpat_app_domain.api.ownership_txt_value}\""]
 }
 
+# Everything on the old domain goes to the same page of the new one.
+resource "headpat_domain_rules" "old_domain" {
+  domain = "example.org"
+  names  = ["example.org", "www.example.org"]
+
+  rule {
+    target    = "https://www.example.com"
+    keep_path = "whole"
+    status    = 301
+  }
+}
+
 data "headpat_s3_space" "main" {}
 
 resource "headpat_s3_bucket" "uploads" {
